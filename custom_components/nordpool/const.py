@@ -15,7 +15,7 @@ _CURRENCY_LIST = ["DKK", "EUR", "NOK", "SEK"]
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({})}, extra=vol.ALLOW_EXTRA)
 
 NAME = DOMAIN
-VERSION = "0.0.19"
+VERSION = "0.0.20"
 ISSUEURL = "https://github.com/Tsopic/nordpool/issues"
 
 
@@ -108,7 +108,7 @@ _REGIONS = {
     "DK1": ["DKK", "Denmark", 0.25],
     "DK2": ["DKK", "Denmark", 0.25],
     "FI": ["EUR", "Finland", 0.255],
-    "EE": ["EUR", "Estonia", 0.22],
+    "EE": ["EUR", "Estonia", 0.24],
     "LT": ["EUR", "Lithuania", 0.21],
     "LV": ["EUR", "Latvia", 0.21],
     "NO1": ["NOK", "Norway", 0.25],
@@ -127,7 +127,7 @@ _REGIONS = {
     "BE": ["EUR", "Belgium", 0.06],
     "AT": ["EUR", "Austria", 0.20],
     # Unsure about tax rate, correct if wrong
-    "GER": ["EUR", "Germany", 0.23],
+    "GER": ["EUR", "Germany", 0.19],  # <-- this should be fixed.
 }
 
 # Needed incase a user wants the prices in non local currency

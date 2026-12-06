@@ -116,6 +116,10 @@ class NordpoolSensor(SensorEntity):
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_suggested_display_precision = None
     _attr_state_class = SensorStateClass.TOTAL
+    # Do not write list attributes to database.
+    _unrecorded_attributes = frozenset(
+        {"raw_today", "raw_tomorrow", "today", "tomorrow"}
+    )
 
     def __init__(
         self,
@@ -324,8 +328,12 @@ class NordpoolSensor(SensorEntity):
         self._mean = median(today)
 
         # Auto-detect period type from data length
-        # 24 periods = hourly, 96 periods = 15min
-        periods_per_hour = len(today) // 24 if len(today) >= 24 else 1
+        # 24 periods = hourly, 96 periods = 15min. Round, so that DST days
+        # (23/25 hours, 92/100 quarter hours) still resolve to 1 or 4.
+        periods_per_hour = max(1, round(len(today) / 24))
+        self._detected_period_type = (
+            PERIOD_15MIN if periods_per_hour >= 4 else PERIOD_HOURLY
+        )
 
         # Calculate indices based on detected period type
         # Off-peak 1: hours 0-8, Peak: hours 8-20, Off-peak 2: hours 20-24
@@ -463,29 +471,11 @@ class NordpoolSensor(SensorEntity):
 
         data = await self._api.today(self._area, self._currency)
         if data:
-            someday_data = self._someday(data)
-
-            # Auto-detect period type from first data entry if available
-            if someday_data and self._detected_period_type is None:
-                first_entry = someday_data[0]
-                period_length = (first_entry["end"] - first_entry["start"]).total_seconds() / 60
-
-                if period_length <= 15:
-                    self._detected_period_type = PERIOD_15MIN
-                    _LOGGER.debug("Auto-detected 15-minute periods for %s", self.name)
-                else:
-                    self._detected_period_type = PERIOD_HOURLY
-                    _LOGGER.debug("Auto-detected hourly periods for %s", self.name)
-
-            # Use detected period type or fall back to configured
-            period_type = self._detected_period_type or self._period_type
-
-            for item in someday_data:
-                if item["start"] == start_of(local_now, period_type):
+            for item in self._someday(data):
+                if item["start"] <= local_now < item["end"]:
                     self._current_price = item["value"]
                     _LOGGER.debug(
-                        "Updated %s _current_price %s (period: %s)",
-                        self.name, item["value"], period_type
+                        "Updated %s _current_price %s", self.name, item["value"]
                     )
                     break
         else:
