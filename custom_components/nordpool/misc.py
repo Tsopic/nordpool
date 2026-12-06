@@ -135,8 +135,9 @@ def extract_attrs(data) -> dict:
         data = sorted(data, key=itemgetter("start"))
 
         # Auto-detect period length based on data size
-        # 24 entries = hourly, 96 entries = 15min
-        periods_per_hour = len(data) // 24 if len(data) >= 24 else 1
+        # 24 entries = hourly, 96 entries = 15min. Round, so that DST days
+        # (23/25 hours, 92/100 quarter hours) still resolve to 1 or 4.
+        periods_per_hour = max(1, round(len(data) / 24))
 
         # Calculate indices based on period type
         # Off-peak 1: hours 0-8, Peak: hours 8-20, Off-peak 2: hours 20-24

@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-06
+
+### Changed
+- Synced with upstream `custom-components/nordpool` master
+- Current price is now selected with upstream's interval check (`start <= now < end`) instead of matching a rounded period start
+- Price list attributes (`raw_today`, `raw_tomorrow`, `today`, `tomorrow`) are no longer written to the recorder database
+
+### Fixed
+- Estonian VAT 22% -> 24%, German VAT 23% -> 19%. The VAT rate is part of the sensor's `unique_id`, so these sensors are re-created as new entities on upgrade
+- Peak / off-peak windows on DST days with 15-minute data (92 or 100 periods)
+- `period_type` attribute now reflects the data actually received
+- Removed `CONN_CLASS_CLOUD_POLL`, which Home Assistant removes in 2027.5
+
 ## [0.0.19] - 2025-10-01
 
 ### Added
